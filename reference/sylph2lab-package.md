@@ -37,6 +37,8 @@ genomes are installed with the package; see
 
 Useful links:
 
+- <https://bjklab.github.io/sylph2lab/>
+
 - <https://github.com/bjklab/sylph2lab>
 
 - Report bugs at <https://github.com/bjklab/sylph2lab/issues>

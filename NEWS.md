@@ -1,3 +1,17 @@
+# sylph2lab 0.3.0
+
+* `sylph_timeline()` gains `x_axis`, to choose the x axis:
+  `"subject-day"` (days since each subject's first sample, the default),
+  `"study-day"` (days since the first sample across all subjects) or
+  `"calendar-day"` (calendar dates). It replaces `relative`, which still
+  works with a deprecation warning.
+* `sylph_timeline()` gains `color_var`, to colour points by a subject
+  feature (a column of `data`, or a vector with one value per row) instead
+  of the site, and `color_label` to title its legend.
+* `sylph_timeline()` gains `facet_var`, with the same options as
+  `color_var`, to split the timeline into panels stacked in one column,
+  one per site or subject-feature value.
+
 # sylph2lab 0.2.0
 
 * One vignette per core function, each with guidance on downloading the

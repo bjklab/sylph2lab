@@ -17,7 +17,7 @@ remotes::install_github("bjklab/sylph2lab")
 | Function | What it does |
 |----------|--------------|
 | `sylph_aggregate()` | Reads the per-sample `*_profiling.tsv` files into one tibble (one row per sample and genome) and joins sample metadata (e.g. an sra2lab run table) and, optionally, GTDB taxonomy. |
-| `sylph_timeline()` | Cohort sampling timeline: one row per subject, one point per sample at its collection day, coloured by subject or sampling site. |
+| `sylph_timeline()` | Cohort sampling timeline: one row per subject, one point per sample, on subject-day, study-day or calendar-date axes, coloured and optionally split into panels by sampling site or a subject feature (e.g. treatment arm). |
 | `sylph_heatmap()` | Samples x taxa `geom_tile()` heatmap at any rank, raw, log10 or CLR-transformed, with optional clustering and panels by group. |
 | `sylph_taxon_plot()` | Focused plot of one taxon's abundance (raw or CLR): per group, per-subject trajectories, and first-to-last change. `sylph_taxon_abundance()` returns the values behind it. |
 

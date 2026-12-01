@@ -23,7 +23,7 @@
 #' @keywords internal
 "_PACKAGE"
 
-#' @importFrom rlang .data
+#' @importFrom rlang .data %||%
 NULL
 
 #' Paths to the example data installed with sylph2lab

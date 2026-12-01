@@ -10,11 +10,15 @@ sylph_timeline(
   date = "collection_date",
   sample = "sample_id",
   site = NULL,
-  relative = TRUE,
+  color_var = "site",
+  color_label = NULL,
+  facet_var = NULL,
+  x_axis = c("subject-day", "study-day", "calendar-day"),
   show_counts = TRUE,
   sample_noun = "samples",
   point_size = 3,
-  palette = "turbo"
+  palette = "turbo",
+  relative = NULL
 )
 }
 \arguments{
@@ -32,11 +36,49 @@ as made by \code{\link[=sylph_aggregate]{sylph_aggregate()}}; use \code{"run_acc
 table.}
 
 \item{site}{Optional column with the sampling site or another sample
-category (e.g. \code{"isolation_source"}). If given, points are coloured by
-site, with a legend; otherwise each subject has its own colour.}
+category (e.g. \code{"isolation_source"}). With \code{color_var = "site"} (the
+default), points are coloured by site, with a legend; without \code{site},
+each subject has its own colour.}
 
-\item{relative}{If \code{TRUE} (the default), the x axis shows days since each
-subject's first sample; if \code{FALSE}, calendar dates.}
+\item{color_var}{What the point colours show:
+\describe{
+\item{\code{"site"} (the default)}{the \code{site} column, or the subject when
+\code{site} is not given.}
+\item{a column name}{a subject feature: a column of \code{data} with one
+value per subject, such as treatment arm, outcome or age.}
+\item{a vector}{a subject feature given directly, one value per row of
+\code{data} (e.g. \code{ifelse(profiles$host_subject_id \%in\% cases, "case", "control")}).}
+}
+A subject feature must have the same value in all of a subject's rows.
+Numeric features get a continuous colour scale, others a discrete one;
+missing values are grey.}
+
+\item{color_label}{Legend title for a subject feature. Defaults to the
+column name, tidied (\code{"treatment_arm"} becomes "Treatment arm"), or
+"Subject feature" for a vector.}
+
+\item{facet_var}{Optional variable to split the timeline into panels, one
+above the other in a single column, with one panel per value. It takes
+the same options as \code{color_var}: \code{"site"} for the \code{site} column (a
+subject sampled at several sites then has a row in each site's panel),
+a subject-level column of \code{data}, or a vector with one value per row of
+\code{data}. Each panel shows only its own subjects, and its height follows
+their number (with ggplot2 3.5.2 or later). Factor levels set the panel
+order; other values are sorted, with missing values last. \code{NULL} (the
+default) gives a single panel.}
+
+\item{x_axis}{What the x axis shows:
+\describe{
+\item{\code{"subject-day"} (the default)}{days since each subject's first
+sample, so every subject starts at day 0. Best for comparing the
+spacing of samples across subjects.}
+\item{\code{"study-day"}}{days since the first sample in \code{data}, across all
+subjects, so day 0 is the study's first contact and each subject
+starts on the day they entered. Shows enrollment and follow-up on
+one scale.}
+\item{\code{"calendar-day"}}{calendar dates.}
+}
+Can be abbreviated, e.g. \code{"study"}.}
 
 \item{show_counts}{If \code{TRUE} (the default), each subject's label includes
 its number of samples.}
@@ -47,6 +89,10 @@ its number of samples.}
 
 \item{palette}{A viridis palette option (\code{"turbo"}, \code{"viridis"},
 \code{"magma"}, ...) for the point colours.}
+
+\item{relative}{Deprecated; use \code{x_axis}. \code{relative = TRUE} is
+\code{x_axis = "subject-day"} and \code{relative = FALSE} is
+\code{x_axis = "calendar-day"}.}
 }
 \value{
 A ggplot object. Add to or modify it as usual, and save it with
@@ -78,8 +124,23 @@ sylph_timeline(profiles, site = "isolation_source")
 runs <- read.csv(sylph_example("runs"))
 sylph_timeline(runs, sample = "run_accession", site = "isolation_source")
 
+# days since the cohort's first sample: shows when subjects entered
+sylph_timeline(runs, sample = "run_accession", x_axis = "study-day")
+
 # calendar dates, one colour per subject
-sylph_timeline(runs, sample = "run_accession", relative = FALSE)
+sylph_timeline(runs, sample = "run_accession", x_axis = "calendar-day")
+
+# colour by a subject feature, given as a vector
+repeat_sampled <- c("GOL_003", "GOL_015", "GOL_016", "GOL_017", "GOL_019")
+sylph_timeline(
+  profiles,
+  color_var = ifelse(profiles$host_subject_id \%in\% repeat_sampled,
+                     "repeat", "single visit"),
+  color_label = "Follow-up"
+)
+
+# one panel per site, coloured by site
+sylph_timeline(profiles, site = "isolation_source", facet_var = "site")
 }
 \seealso{
 \code{\link[=sylph_aggregate]{sylph_aggregate()}} to make \code{data}.

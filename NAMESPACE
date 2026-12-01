@@ -6,4 +6,7 @@ export(sylph_heatmap)
 export(sylph_taxon_abundance)
 export(sylph_taxon_plot)
 export(sylph_timeline)
-importFrom(rlang,.data)
+importFrom(rlang,
+  "%||%",
+  .data
+)

@@ -45,8 +45,9 @@ sylph_timeline(profiles, site = "isolation_source")
 
 `profiles` has one row per sample *and genome*; `sylph_timeline()` reduces
 it to one row per sample first. Each subject's row is labelled with its
-number of samples, subjects are ordered by their first sample, and the x
-axis is days since that subject's first sample. Five of the seven subjects
+number of samples, subjects are ordered by their first sample, and by
+default the x axis is days since that subject's first sample (see
+[The x axis](#the-x-axis) for the alternatives). Five of the seven subjects
 have repeat samples: GOL_017, for example, gave a groin and a perirectal
 swab on day 0, and stool and perirectal swabs on days 3 and 10, while
 GOL_019's two stool swabs were more than three weeks apart.
@@ -67,15 +68,104 @@ Samples taken from the same subject on the same day (here, often several swab
 types at one visit) are spread out vertically so that none is hidden. Most
 subjects were sampled at one to four visits over about three weeks.
 
-## Options
+## The x axis
 
-Without `site`, each subject gets its own colour and there is no legend, as
-in a donor timeline. `relative = FALSE` plots calendar dates instead of days
-since the first sample, which shows when subjects were enrolled:
+`x_axis` sets where day 0 is, and so what the timeline emphasises:
+
+| `x_axis` | Day 0 | Shows |
+|----------|-------|-------|
+| `"subject-day"` (default) | each subject's first sample | the spacing of each subject's samples, aligned at the start |
+| `"study-day"` | the first sample in the data, across all subjects | when each subject entered, and their follow-up, on one study clock |
+| `"calendar-day"` | (calendar dates) | when samples were taken, e.g. to line up with seasons or events |
+
+The default suits comparing sampling schedules, as above. With
+`"study-day"`, each subject's row starts on the day they entered the study,
+counted from the cohort's first sample:
+
+```{r study-day, fig.height = 4, fig.alt = "Sampling timeline of the 18 profiled samples on a shared study-day axis: subjects enter at different times over about a year."}
+sylph_timeline(profiles, site = "isolation_source", x_axis = "study-day")
+```
+
+GOL_003 was sampled in September 2025, and the other subjects between March
+and August 2026, so on the shared clock each subject's few weeks of samples
+are short runs spread across the year. `"calendar-day"` shows the same layout
+with dates instead of day numbers. Here, without `site`, each subject gets
+its own colour and there is no legend, as in a donor timeline:
 
 ```{r calendar, fig.height = 6, fig.alt = "Sampling timeline of all runs on a calendar date axis, one colour per subject."}
-sylph_timeline(runs, sample = "run_accession", relative = FALSE)
+sylph_timeline(runs, sample = "run_accession", x_axis = "calendar-day")
 ```
+
+The options can be abbreviated (`x_axis = "study"`). Day 0 is the first
+*sample* in the data, for each subject or for the study, so a study contact
+without a sample (such as enrollment) does not move it.
+
+## Colours
+
+`color_var` sets what the colours show. By default (`color_var = "site"`)
+they show the `site` column, as above, or each subject when there is no
+`site`. To compare groups of subjects instead, colour by a *subject
+feature*: anything with one value per subject, such as treatment arm,
+outcome or age. Give it as a column of `data`:
+
+```{r feature-column, eval = FALSE}
+sylph_timeline(profiles, color_var = "treatment_arm")
+```
+
+or as a vector with one value per row of `data`, which is handy for a
+grouping you make on the fly. The example run table has no subject-level
+columns besides the subject ID, so here we mark the subjects sampled more
+than once, and name the legend with `color_label`:
+
+```{r feature-vector, fig.height = 4, fig.alt = "Sampling timeline of the 18 profiled samples, coloured by whether the subject was sampled more than once."}
+n_samples <- tapply(profiles$sample_id, profiles$host_subject_id,
+                    function(x) length(unique(x)))
+repeat_sampled <- names(n_samples)[n_samples > 1]
+
+sylph_timeline(
+  profiles,
+  color_var = ifelse(profiles$host_subject_id %in% repeat_sampled,
+                     "Repeat samples", "Single sample"),
+  color_label = "Follow-up"
+)
+```
+
+A subject feature must have the same value in all of a subject's rows;
+otherwise `sylph_timeline()` stops and names the subjects where it varies.
+Numeric features, such as age, get a continuous colour scale. The site is
+not shown when colouring by a subject feature; to see both, put one of them
+in panels (next section).
+
+## Panels
+
+`facet_var` splits the timeline into panels, stacked in one column with one
+panel per value. It takes the same options as `color_var`: `"site"`, a
+subject-level column, or a vector with one value per row. Each panel shows
+only its own subjects, and taller panels hold more subjects.
+
+With `facet_var = "site"`, each site gets a panel, and a subject sampled at
+several sites has a row in each. Here the colours show the subject feature
+from above, so both are visible:
+
+```{r facet-site, fig.height = 6.5, fig.alt = "Sampling timeline in four panels, one per swab type, coloured by whether the subject was sampled more than once."}
+follow_up <- ifelse(profiles$host_subject_id %in% repeat_sampled,
+                    "Repeat samples", "Single sample")
+
+sylph_timeline(profiles, site = "isolation_source", facet_var = "site",
+               color_var = follow_up, color_label = "Follow-up")
+```
+
+Faceting by a subject feature instead puts each subject in one panel, for
+example to set treatment arms or outcome groups apart
+(`facet_var = "treatment_arm"`). Panels follow the factor levels if the
+variable is a factor, and are sorted otherwise; subjects with a missing
+value go in a last panel, "(missing)". Colour can still show the site:
+
+```{r facet-feature, fig.height = 5, fig.alt = "Sampling timeline in two panels, subjects with repeat samples and subjects with a single sample, coloured by swab type."}
+sylph_timeline(profiles, site = "isolation_source", facet_var = follow_up)
+```
+
+## Other options
 
 `sample_noun` changes the word in the labels, e.g. `sample_noun =
 "donations"`, and `show_counts = FALSE` drops the counts. `palette` takes any

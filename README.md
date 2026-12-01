@@ -26,17 +26,19 @@ saved with `ggsave()`.
 
 ## Example
 
-The package ships sylph profiles for 8 runs of BioProject
-[PRJNA1556220](https://www.ncbi.nlm.nih.gov/sra/PRJNA1556220) and the
-BioProject's run table.
+The package ships sylph profiles for 18 runs of BioProject
+[PRJNA1556220](https://www.ncbi.nlm.nih.gov/sra/PRJNA1556220), the
+BioProject's run table, and the GTDB r232 taxonomy rows for the example
+genomes.
 
 ```r
 library(sylph2lab)
 
 profiles <- sylph_aggregate(
   sylph_example("profiles"),        # e.g. "data/sylph"
-  metadata = sylph_example("runs")  # e.g. "data/PRJNA1556220_runs.csv"
-  # taxonomy = c("bac120_taxonomy_r232.tsv.gz", "ar53_taxonomy_r232.tsv.gz")
+  metadata = sylph_example("runs"), # e.g. "data/PRJNA1556220_runs.csv"
+  taxonomy = sylph_example("taxonomy")
+  # e.g. c("bac120_taxonomy_r232.tsv.gz", "ar53_taxonomy_r232.tsv.gz")
 )
 
 sylph_timeline(profiles, subject = "host_subject_id",
@@ -45,10 +47,24 @@ sylph_timeline(profiles, subject = "host_subject_id",
 sylph_heatmap(profiles, rank = "species", top_n = 30,
               group = "isolation_source", transform = "clr")
 
-sylph_taxon_plot(profiles, "Staphylococcus", rank = "genus",
+sylph_taxon_plot(profiles, "f__Enterobacteriaceae", rank = "gtdb_taxonomy",
+                 taxon_label = "Enterobacteriaceae",
                  subject = "host_subject_id", time = "collection_date",
                  clr = TRUE, type = "both")
 ```
+
+## Vignettes
+
+Each function has a vignette, worked through on the example data, with
+guidance on downloading the sylph database and the matching GTDB taxonomy:
+
+- `vignette("sylph-aggregate", package = "sylph2lab")`: combining profiles with metadata and taxonomy
+- `vignette("sylph-timeline", package = "sylph2lab")`: cohort sampling timelines
+- `vignette("sylph-heatmap", package = "sylph2lab")`: abundance heatmaps
+- `vignette("sylph-taxon-plot", package = "sylph2lab")`: one taxon, with or without CLR
+
+Install with `remotes::install_github("bjklab/sylph2lab", build_vignettes = TRUE)`
+to have them available locally.
 
 ## A note on CLR
 

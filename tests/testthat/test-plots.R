@@ -2,7 +2,7 @@ test_that("sylph_timeline() plots one point per sample", {
   p <- example_profiles()
   g <- sylph_timeline(p, site = "isolation_source")
   expect_s3_class(g, "ggplot")
-  expect_equal(nrow(g$data), 8)
+  expect_equal(nrow(g$data), 18)
   expect_silent(ggplot2::ggplot_build(g))
 
   runs <- utils::read.csv(sylph_example("runs"))
@@ -12,6 +12,7 @@ test_that("sylph_timeline() plots one point per sample", {
   # same-day samples are spread vertically, not stacked
   expect_equal(anyDuplicated(g$data[c("subject", "x", "y")]), 0)
   expect_true(any(grepl("GOL_001<br>\\(6 samples\\)", g$data$label)))
+  expect_true(any(grepl("GOL_034<br>\\(1 sample\\)", g$data$label)))
   expect_silent(ggplot2::ggplot_build(g))
 })
 
@@ -29,7 +30,7 @@ test_that("sylph_heatmap() aggregates, ranks and transforms", {
   g <- sylph_heatmap(p, group = "isolation_source", top_n = 10)
   expect_s3_class(g, "ggplot")
   expect_equal(nlevels(g$data$taxon), 10)
-  expect_equal(nrow(g$data), 8 * 10)
+  expect_equal(nrow(g$data), 18 * 10)
   expect_true(anyNA(g$data$value))      # undetected taxa
   expect_silent(ggplot2::ggplot_build(g))
 

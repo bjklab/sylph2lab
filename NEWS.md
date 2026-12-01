@@ -1,3 +1,14 @@
+# sylph2lab 0.2.0
+
+* One vignette per core function, each with guidance on downloading the
+  sylph database, the matching GTDB taxonomy and the run metadata.
+* More example data (`sylph_example()`): sylph profiles of 18 runs (up from
+  8) from 7 subjects, five of them sampled repeatedly, and the GTDB r232
+  bacterial and archaeal taxonomy rows for the 560 genomes detected
+  (`sylph_example("taxonomy")`).
+* `sylph_timeline()` labels subjects with one sample "1 sample", not
+  "1 samples".
+
 # sylph2lab 0.1.0
 
 * First version, with four core functions:

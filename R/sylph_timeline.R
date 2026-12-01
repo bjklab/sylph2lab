@@ -94,7 +94,9 @@ sylph_timeline <- function(data, subject = "host_subject_id",
     .by = "subject"
   )
   d$label <- if (show_counts) {
-    paste0(d$subject, "<br>(", d$n, " ", sample_noun, ")")
+    # "1 sample", "2 samples"
+    noun <- ifelse(d$n == 1, sub("s$", "", sample_noun), sample_noun)
+    paste0(d$subject, "<br>(", d$n, " ", noun, ")")
   } else {
     d$subject
   }

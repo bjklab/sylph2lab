@@ -4,24 +4,36 @@
 \alias{sylph_example}
 \title{Paths to the example data installed with sylph2lab}
 \usage{
-sylph_example(which = c("profiles", "runs"))
+sylph_example(which = c("profiles", "runs", "taxonomy"))
 }
 \arguments{
-\item{which}{\code{"profiles"} for the directory of \verb{*_profiling.tsv} files, or
-\code{"runs"} for the run table (CSV).}
+\item{which}{\code{"profiles"} for the directory of \verb{*_profiling.tsv} files,
+\code{"runs"} for the run table (CSV), or \code{"taxonomy"} for the bacterial and
+archaeal GTDB taxonomy files (two paths).}
 }
 \value{
-A file path.
+A file path (two for \code{"taxonomy"}).
 }
 \description{
-sylph2lab ships the sylph profiles of 8 SRA runs from BioProject
-\href{https://www.ncbi.nlm.nih.gov/sra/PRJNA1556220}{PRJNA1556220} (skin and
-gut swabs, profiled with \code{sra2lab::sylph_runs()} against the GTDB r232
+sylph2lab ships the sylph profiles of 18 SRA runs from BioProject
+\href{https://www.ncbi.nlm.nih.gov/sra/PRJNA1556220}{PRJNA1556220} (skin, stool
+and perirectal swabs from 7 subjects, five of them sampled 2 to 6 times;
+profiled with \code{sra2lab::sylph_runs()} against the GTDB r232
 database), and the run table for all 67 runs of the BioProject, as made
 by \code{sra2lab::get_bioproject_runs()}.
+}
+\details{
+It also ships the GTDB r232 taxonomy (the release the profiles were made
+with) for the genomes detected in those profiles: the rows of
+\code{bac120_taxonomy_r232.tsv.gz} and \code{ar53_taxonomy_r232.tsv.gz}, from
+\url{https://data.gtdb.ecogenomic.org/releases/release232/232.0/}, whose
+accessions appear in the example profiles. They are in the same format as
+the full files, so they stand in for them in examples; for your own data,
+download the full files.
 }
 \examples{
 sylph_example("profiles")
 list.files(sylph_example("profiles"))
 sylph_example("runs")
+sylph_example("taxonomy")
 }

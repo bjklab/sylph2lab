@@ -22,8 +22,9 @@ behind it come from \code{\link[=sylph_taxon_abundance]{sylph_taxon_abundance()}
 }
 }
 \details{
-Example profiles from 8 SRA runs of BioProject PRJNA1556220, and the
-BioProject's run table, are installed with the package; see
+Example profiles from 18 SRA runs of BioProject PRJNA1556220, the
+BioProject's run table, and the GTDB r232 taxonomy of the detected genomes
+are installed with the package; see
 \code{\link[=sylph_example]{sylph_example()}}.
 }
 \seealso{

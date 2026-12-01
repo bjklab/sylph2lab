@@ -1,0 +1,103 @@
+---
+title: "Plotting a cohort's sampling timeline"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plotting a cohort's sampling timeline}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+Before looking at what is in the samples, it helps to see how the cohort was
+sampled: how many subjects, how many samples each gave, from which sites, and
+how far apart. `sylph_timeline()` draws one row per subject and one point per
+sample, at the day it was collected.
+
+```{r child = "children/files-you-need.Rmd"}
+```
+
+The timeline needs only sample metadata: the subject, the collection date and
+(optionally) the site of each sample. The sylph database and GTDB taxonomy
+are not used here, but they are needed for the profiles you will plot next.
+
+## The profiled samples
+
+Combine the profiles with the run table, as in
+`vignette("sylph-aggregate")`:
+
+```{r aggregate}
+library(sylph2lab)
+
+profiles <- sylph_aggregate(sylph_example("profiles"),
+                            metadata = sylph_example("runs"))
+```
+
+and plot their timeline. The defaults match sra2lab run tables: subjects in
+`host_subject_id`, dates in `collection_date`, and samples in `sample_id`:
+
+```{r profiled, fig.height = 4, fig.alt = "Sampling timeline of the 18 profiled samples from 7 subjects: one row per subject, with a point for each sample at its collection day, coloured by swab type."}
+sylph_timeline(profiles, site = "isolation_source")
+```
+
+`profiles` has one row per sample *and genome*; `sylph_timeline()` reduces
+it to one row per sample first. Each subject's row is labelled with its
+number of samples, subjects are ordered by their first sample, and the x
+axis is days since that subject's first sample. Five of the seven subjects
+have repeat samples: GOL_017, for example, gave a groin and a perirectal
+swab on day 0, and stool and perirectal swabs on days 3 and 10, while
+GOL_019's two stool swabs were more than three weeks apart.
+
+## The whole cohort
+
+`sylph_timeline()` takes any data frame with sample, subject and date
+columns, so it can also show every run in the BioProject, profiled or not,
+straight from the run table. Name the sample column:
+
+```{r cohort, fig.height = 6, fig.alt = "Sampling timeline of all 67 runs in the BioProject, from 18 subjects, coloured by swab type."}
+runs <- read.csv(sylph_example("runs"))   # "data/PRJNA1556220_runs.csv"
+
+sylph_timeline(runs, sample = "run_accession", site = "isolation_source")
+```
+
+Samples taken from the same subject on the same day (here, often several swab
+types at one visit) are spread out vertically so that none is hidden. Most
+subjects were sampled at one to four visits over about three weeks.
+
+## Options
+
+Without `site`, each subject gets its own colour and there is no legend, as
+in a donor timeline. `relative = FALSE` plots calendar dates instead of days
+since the first sample, which shows when subjects were enrolled:
+
+```{r calendar, fig.height = 6, fig.alt = "Sampling timeline of all runs on a calendar date axis, one colour per subject."}
+sylph_timeline(runs, sample = "run_accession", relative = FALSE)
+```
+
+`sample_noun` changes the word in the labels, e.g. `sample_noun =
+"donations"`, and `show_counts = FALSE` drops the counts. `palette` takes any
+viridis option (`"turbo"`, the default, `"viridis"`, `"magma"`, ...).
+
+## Dates
+
+Dates can be `Date`s, or text in `YYYY-MM-DD`, `YYYY/MM/DD` or `MM/DD/YYYY`
+form. SRA allows collection dates such as `"missing"`, `"2025"` or
+`"2025-09"`; samples with such dates cannot be placed on a day, so they are
+left out with a warning. Excel serial dates (numbers) must be converted first,
+for example with `janitor::excel_numeric_to_date()`.
+
+## Customising and saving
+
+The result is a ggplot, so it can be changed with `+` and saved with
+`ggsave()`:
+
+```{r save, eval = FALSE}
+library(ggplot2)
+
+p <- sylph_timeline(runs, sample = "run_accession", site = "isolation_source") +
+  labs(x = "Study day", fill = "Swab")
+ggsave("figs/sampling_timeline.pdf", p, width = 8, height = 6)
+```

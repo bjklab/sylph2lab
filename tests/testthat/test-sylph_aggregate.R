@@ -1,8 +1,8 @@
 test_that("profiles are read and combined from a directory", {
   p <- sylph_aggregate(sylph_example("profiles"))
   expect_s3_class(p, "tbl_df")
-  expect_equal(nrow(p), 235)
-  expect_equal(length(unique(p$sample_id)), 8)
+  expect_equal(nrow(p), 1280)
+  expect_equal(length(unique(p$sample_id)), 18)
   expect_true(all(c("sample_id", "accession", "organism", "genus", "species",
                     "taxonomic_abundance", "adjusted_ani", "contig_name",
                     "ani_5_95_percentile") %in% names(p)))
@@ -97,4 +97,29 @@ test_that("bad input is reported", {
   expect_error(sylph_aggregate(tempdir()), "No sylph profiles")
   expect_error(sylph_aggregate("no/such/file.tsv"), "not found")
   expect_error(sylph_aggregate(data.frame(x = 1)), "Columns? not found")
+})
+
+test_that("the example GTDB taxonomy assigns bacteria and archaea", {
+  tax <- sylph_example("taxonomy")
+  expect_length(tax, 2)
+  expect_true(all(file.exists(tax)))
+
+  p <- sylph_aggregate(sylph_example("profiles"), taxonomy = tax)
+  expect_true(all(p$taxonomy_source == "gtdb"))
+  expect_setequal(unique(p$domain), c("Bacteria", "Archaea"))
+
+  arc <- p[p$domain == "Archaea", ]
+  expect_true(nrow(arc) >= 1)
+  expect_true(all(grepl("^d__Archaea;", arc$gtdb_taxonomy)))
+  expect_true(all(arc$accession == "GCF_000016525.1"))
+  expect_equal(unique(arc$species), "Methanocatella smithii")
+
+  bac <- p[p$domain == "Bacteria", ]
+  expect_true(all(grepl("^d__Bacteria;", bac$gtdb_taxonomy)))
+  expect_true("Staphylococcus epidermidis" %in% bac$species)
+
+  # each file on its own assigns only its own domain
+  p_bac <- suppressMessages(sylph_aggregate(sylph_example("profiles"),
+                                            taxonomy = tax[1]))
+  expect_equal(sum(p_bac$taxonomy_source == "contig_name"), nrow(arc))
 })

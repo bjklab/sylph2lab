@@ -1,0 +1,237 @@
+---
+title: "Focusing on one taxon, with or without CLR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Focusing on one taxon, with or without CLR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+options(tibble.width = 80)
+```
+
+Often the question is about one organism: is *Clostridioides difficile*
+cleared after treatment, does *Escherichia coli* expand in the gut, how much
+*Staphylococcus* is on the skin? `sylph_taxon_plot()` pulls out one taxon's
+abundance in every sample, including the samples where it was not detected,
+and plots it by group, as per-subject trajectories, or as the change from
+each subject's first sample to their last. `sylph_taxon_abundance()` returns
+the values behind the plot, for modelling.
+
+```{r child = "children/files-you-need.Rmd"}
+```
+
+## Pick out a taxon
+
+Combine the profiles with the run table, as in
+`vignette("sylph-aggregate")`:
+
+```{r aggregate}
+library(sylph2lab)
+
+profiles <- sylph_aggregate(sylph_example("profiles"),
+                            metadata = sylph_example("runs"))
+```
+
+`sylph_taxon_abundance()` finds the genomes whose `rank` column matches
+`taxon` and adds up their abundance in each sample. Samples where none were
+detected get 0, which matters: the profiles only list genomes that *were*
+detected, so simply filtering them would leave out the zeros. `keep` carries
+sample-level columns along:
+
+```{r abundance}
+ecoli <- sylph_taxon_abundance(
+  profiles, "Escherichia coli",
+  keep = c("host_subject_id", "isolation_source", "collection_date")
+)
+ecoli
+```
+
+`n_genomes` counts the matching genomes in each sample. *E. coli* was
+detected in most stool and perirectal swabs, at up to 28%, and in none of
+the skin swabs.
+
+`taxon` is a regular expression, matched ignoring case, so
+`"Staphylococcus"` with `rank = "genus"` covers the whole genus, and
+`"Escherichia|Klebsiella"` two genera at once. Use `fixed = TRUE` to match
+the text exactly. With GTDB taxonomy (below), `rank = "gtdb_taxonomy"` lets
+you match a lineage at any rank, e.g. `"f__Enterobacteriaceae"`.
+
+## Compare groups
+
+With no `subject`, `sylph_taxon_plot()` draws a box plot per `group`, with
+each sample as a point:
+
+```{r groups, fig.alt = "Box plots of Staphylococcus epidermidis abundance by swab type: high in axilla and groin swabs, zero in gut swabs."}
+sylph_taxon_plot(profiles, "Staphylococcus epidermidis",
+                 group = "isolation_source")
+```
+
+*S. epidermidis* makes up most of every skin swab and is absent from the gut
+swabs.
+
+## CLR-transformed abundance
+
+Relative abundances are compositional: when one taxon grows, all the others
+shrink as a share of the total, even if their absolute amounts are unchanged.
+The centred log-ratio (CLR) compares a taxon with the geometric mean of the
+whole sample instead, and is the usual scale for comparing a taxon across
+samples. Set `clr = TRUE`:
+
+```{r clr, fig.alt = "Box plots of CLR-transformed Escherichia coli abundance by swab type."}
+sylph_taxon_plot(profiles, "Escherichia coli", group = "isolation_source",
+                 clr = TRUE)
+```
+
+How the CLR is computed:
+
+1. The matching genomes are added together into one part, so a taxon with
+   several genomes is one part, not several.
+2. Every other feature (by default each genome, `clr_rank = "accession"`)
+   is a part of its own. A feature not detected in a sample counts as 0
+   there.
+3. Zeros are replaced with `pseudocount`, by default half the smallest
+   non-zero abundance in the data.
+4. The taxon's CLR is its log abundance minus the mean log abundance of all
+   parts in the sample.
+
+Samples where the taxon was not detected therefore get a low CLR value
+determined by the pseudocount, not a missing value. Because sylph only
+reports genomes detected somewhere in the data, the CLR depends on which
+samples are analysed together and on the pseudocount; report both, and check
+that conclusions hold for another pseudocount (`pseudocount = 0.001`, say).
+
+## Follow subjects over time
+
+With `subject`, each subject's samples are joined by a line. `time` (a date
+or number) orders the samples and places them on the x axis; without it,
+the x axis shows the samples' order ("Sample 1", "Sample 2", ...). Five
+subjects gave repeat stool or perirectal swabs, days to weeks apart. They
+were enrolled months apart, so rather than calendar dates, use the days
+since each subject's first sample:
+
+```{r trajectory, fig.alt = "Escherichia coli abundance over time in perirectal and stool swabs, one line per subject, in a panel per swab type."}
+profiles$study_day <- as.numeric(
+  profiles$collection_date -
+    ave(profiles$collection_date, profiles$host_subject_id, FUN = min)
+)
+
+perirectal_and_stool <- profiles[profiles$isolation_source %in%
+                                   c("Perirectal Swab", "Stool Swab"), ]
+
+sylph_taxon_plot(perirectal_and_stool, "Escherichia coli",
+                 subject = "host_subject_id", time = "study_day",
+                 group = "isolation_source")
+```
+
+With `group`, each group gets its own panel and colour, and a subject
+sampled at two sites (GOL_017) gets a line in each. Subjects with one sample
+in a group appear as single points. *E. coli* rose sharply in some subjects
+(GOL_016, GOL_017 and GOL_019) and disappeared in others (GOL_003 and
+GOL_015).
+
+`type = "change"` plots each subject's change from first to last sample
+(percentage points, or CLR units with `clr = TRUE`), and `type = "both"` puts
+the two plots side by side. Subjects with a single sample are left out of the
+change plot, with a message. Here, for the stool swabs alone:
+
+```{r both, fig.width = 8, fig.alt = "Left: CLR-transformed Escherichia coli abundance over time in stool swabs, one line per subject. Right: change from first to last stool swab per subject."}
+stool <- profiles[profiles$isolation_source == "Stool Swab", ]
+
+sylph_taxon_plot(stool, "Escherichia coli",
+                 subject = "host_subject_id", time = "study_day",
+                 clr = TRUE, type = "both")
+```
+
+On the CLR scale, the losses in GOL_003 and GOL_015 are larger than the
+gain in GOL_019, although in percentage points they are small (3% and 0.2%
+to undetected) and the gain large (4% to 28%): the CLR measures
+fold-changes relative to the rest of the community, not shares of it.
+
+With `group`, the change plot compares groups. In a cohort with paired
+samples, for example two *C. difficile* tests per patient in patients with
+recurrent or cleared infection, the same call compares the groups' changes:
+
+```{r cdi, eval = FALSE}
+sylph_taxon_plot(profiles, "Clostridioides difficile",
+                 subject = "patient_id", group = "outcome",
+                 time = "collection_date", clr = TRUE, type = "both")
+```
+
+## Modelling
+
+`sylph_taxon_abundance()` gives one row per sample, ready for a model. For
+paired samples, compute each subject's change and compare groups:
+
+```{r model, eval = FALSE}
+cd <- sylph_taxon_abundance(
+  profiles, "Clostridioides difficile", clr = TRUE,
+  keep = c("patient_id", "outcome", "collection_date")
+)
+cd <- cd[order(cd$patient_id, cd$collection_date), ]
+change <- aggregate(clr ~ patient_id + outcome, data = cd,
+                    FUN = function(x) x[length(x)] - x[1])
+summary(lm(clr ~ outcome, data = change))
+```
+
+## With GTDB taxonomy
+
+Without GTDB taxonomy, as above, `species` and `genus` come from NCBI contig
+names (see `vignette("sylph-aggregate")`). With the GTDB taxonomy (see
+[Files you need](#files-you-need)), names are consistent across genomes, but
+they can differ from NCBI's. GTDB r232 splits the genomes NCBI calls
+*Escherichia coli* into several genera, so the GTDB species
+`"Escherichia coli"` covers fewer samples:
+
+```{r gtdb}
+profiles_gtdb <- sylph_aggregate(sylph_example("profiles"),
+                                 metadata = sylph_example("runs"),
+                                 taxonomy = sylph_example("taxonomy"))
+
+unique(profiles_gtdb[profiles_gtdb$organism == "Escherichia coli",
+                     c("accession", "genus", "species")])
+
+ecoli_gtdb <- sylph_taxon_abundance(profiles_gtdb, "Escherichia coli")
+sum(ecoli_gtdb$abundance > 0)   # samples with GTDB E. coli
+sum(ecoli$abundance > 0)        # samples with NCBI E. coli
+```
+
+Neither is wrong, but they answer different questions, so check how the
+genomes of your taxon are named before plotting. `rank = "gtdb_taxonomy"`
+matches the whole lineage, so a higher rank, such as the family, covers all
+of them:
+
+```{r gtdb-family, fig.alt = "Change in Enterobacteriaceae abundance from first to last stool swab, one point per subject."}
+sylph_taxon_plot(profiles_gtdb[profiles_gtdb$isolation_source == "Stool Swab", ],
+                 "f__Enterobacteriaceae", rank = "gtdb_taxonomy",
+                 taxon_label = "Enterobacteriaceae", italic = FALSE,
+                 subject = "host_subject_id", time = "collection_date",
+                 type = "change")
+```
+
+The archaeon *Methanocatella smithii* (NCBI: *Methanobrevibacter smithii*),
+from the archaeal taxonomy file, is plotted the same way:
+
+```{r archaea, fig.alt = "Methanocatella smithii abundance by swab type: low but detected in one stool and one perirectal swab."}
+sylph_taxon_plot(profiles_gtdb, "Methanocatella smithii",
+                 group = "isolation_source")
+```
+
+`taxon_label` sets the name in the axis title (in italics; `italic = FALSE`
+for names that are not genus or species, such as a family).
+
+## Customising and saving
+
+The plots are ggplot objects (`type = "both"` gives a patchwork object), so
+they can be changed with `+` and saved with `ggsave()`. The per-sample values
+are in the plot's `data` element.
+
+```{r save, eval = FALSE}
+p <- sylph_taxon_plot(profiles, "Escherichia coli",
+                      subject = "host_subject_id", time = "collection_date",
+                      clr = TRUE, type = "both")
+ggplot2::ggsave("figs/ecoli_clr.pdf", p, width = 8, height = 6)
+```

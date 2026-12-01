@@ -1,0 +1,203 @@
+---
+title: "Combining sylph profiles with metadata and taxonomy"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Combining sylph profiles with metadata and taxonomy}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(tibble.width = 80)
+```
+
+sylph writes one profile per sample: a table of the reference genomes it
+detected, with their abundance, ANI and coverage. `sylph_aggregate()` reads
+all of a project's profiles into one tibble, with one row per sample and
+genome, and joins two things sylph does not know about: the samples'
+metadata (subject, date, body site, ...) and the genomes' taxonomy. Every
+other sylph2lab function starts from that tibble.
+
+```{r child = "children/files-you-need.Rmd"}
+```
+
+## Read the profiles
+
+Point `sylph_aggregate()` at the directory of profiles. It reads every file
+ending in `_profiling.tsv`, stacks them, and converts sylph's column names to
+snake_case:
+
+```{r read}
+library(sylph2lab)
+
+profile_dir <- sylph_example("profiles")   # in a real analysis: "data/sylph"
+list.files(profile_dir)
+
+profiles <- sylph_aggregate(profile_dir)
+profiles
+```
+
+Each row is one genome detected in one sample. The first columns are added
+by `sylph_aggregate()`:
+
+| Column | Meaning |
+|--------|---------|
+| `sample_id` | the sample, from sylph's `Sample_file` (the run accession for `sra2lab::sylph_runs()`) |
+| `accession` | the genome's NCBI assembly accession, from `genome_file` |
+| `organism` | a rough organism name from `contig_name`, e.g. `Staphylococcus epidermidis` |
+| `genus`, `species` | from GTDB when `taxonomy` is given, otherwise from `organism` |
+| `taxonomy_source` | `"gtdb"` or `"contig_name"`: where `genus` and `species` came from |
+
+The rest are sylph's own columns, including:
+
+| Column | Meaning |
+|--------|---------|
+| `taxonomic_abundance` | relative abundance among the detected genomes (%), adjusted for genome size |
+| `sequence_abundance` | share of the sample's sequence assigned to the genome (%) |
+| `adjusted_ani` | ANI between the sample and the genome, adjusted for coverage (%) |
+| `eff_cov` | effective coverage of the genome |
+| `contig_name` | the genome's first contig, with its NCBI organism name |
+
+The number of genomes detected per sample ranges widely, from a handful in
+skin swabs to dozens in gut swabs:
+
+```{r richness}
+table(profiles$sample_id)
+```
+
+`profiles` can also be a vector of file paths (to read only some), or a
+data frame you have already read.
+
+### Sample IDs from other sylph runs
+
+Profiles from sra2lab name each sample after its run accession or specimen
+ID. Profiles made directly with `sylph profile` hold the read file name
+instead (e.g. `reads/demux/S-01_R1.fastq.gz`); `sylph_aggregate()` drops
+the directory and the read-file ending by default, giving `S-01`. If your
+names need more than that, pass a regular expression that extracts the ID:
+
+```{r pattern, eval = FALSE}
+profiles <- sylph_aggregate(
+  "data/sylph/sylph_profiles.tsv",
+  sample_pattern = "(?<=demux/demux/).*?(?=_R1)"
+)
+```
+
+## Join sample metadata
+
+Give the run table (or its path) as `metadata`. It is joined by matching
+`sample_id` to the table's `run_accession` column:
+
+```{r metadata}
+profiles <- sylph_aggregate(
+  profile_dir,
+  metadata = sylph_example("runs")   # "data/PRJNA1556220_runs.csv"
+)
+
+unique(profiles[, c("sample_id", "host_subject_id", "isolation_source",
+                    "collection_date")])
+```
+
+Every detection now carries its sample's subject, swab type and date, ready
+for plotting and modelling. A few things to know:
+
+- For `sra2lab::sylph_local()` profiles, or your own metadata, name the ID
+  column with `metadata_id`, e.g. `metadata_id = "specimen_id"`.
+- The metadata must have one row per sample; duplicated IDs are an error.
+- Samples with no metadata row are kept, with `NA` metadata, and listed in a
+  warning, so a typo in an ID does not silently drop data.
+- Metadata columns that share a name with a sylph2lab column get the suffix
+  `_metadata`. The SRA run table's `organism` (e.g. `"human gut
+  metagenome"`), for example, becomes `organism_metadata`.
+
+## Join GTDB taxonomy
+
+`organism` is read from the NCBI contig name, so it is only a rough label:
+names can be out of date, and genomes without a species name get labels such
+as `Clostridiales bacterium`:
+
+```{r rough-labels}
+head(sort(table(profiles$genus), decreasing = TRUE), 10)
+```
+
+For consistent names at every rank, join the GTDB taxonomy of the release
+the sylph database was built from (see [Files you need](#files-you-need)).
+Give both files, the bacterial (`bac120`) and the archaeal (`ar53`) one:
+
+```{r gtdb}
+taxonomy_files <- sylph_example("taxonomy")
+# in a real analysis:
+# taxonomy_files <- c("~/projects/gtdb/bac120_taxonomy_r232.tsv.gz",
+#                     "~/projects/gtdb/ar53_taxonomy_r232.tsv.gz")
+
+profiles <- sylph_aggregate(
+  profile_dir,
+  metadata = sylph_example("runs"),
+  taxonomy = taxonomy_files
+)
+
+table(profiles$domain, profiles$taxonomy_source)
+```
+
+Every genome in the example profiles was found in the taxonomy. Most are
+bacteria; the one archaeon, a methanogen from the gut, is assigned from the
+archaeal file:
+
+```{r archaea}
+profiles[profiles$domain == "Archaea",
+         c("sample_id", "isolation_source", "phylum", "species",
+           "taxonomic_abundance")]
+```
+
+This adds `gtdb_taxonomy` (the full string, e.g.
+`d__Bacteria;p__Bacillota;...;s__Staphylococcus epidermidis`) and one column
+per rank, `domain` to `species`, and takes `genus` and `species` from GTDB.
+GTDB prefixes its accessions with `RS_` (RefSeq) or `GB_` (GenBank); both
+are removed before the join. Genomes not found in the taxonomy keep their
+contig-name labels, with `taxonomy_source` `"contig_name"`, and a message
+says how many there were. If that number is large, the taxonomy is probably
+from a different GTDB release than the database.
+
+GTDB names can differ from the NCBI names in the contig names. NCBI calls
+the archaeon above *Methanobrevibacter smithii*; GTDB r232 places it in the
+genus *Methanocatella*. Likewise, of the genomes NCBI names
+*Escherichia coli*, GTDB r232 keeps only some in *Escherichia* and assigns
+others to newly defined genera:
+
+```{r ecoli-names}
+unique(profiles[profiles$organism == "Escherichia coli",
+                c("accession", "genus", "species")])
+```
+
+So a search for `"Escherichia coli"` gives different samples with and without
+GTDB taxonomy. Check how your taxon of interest is named, and search the
+lineage (`gtdb_taxonomy`) at a higher rank if needed; see
+`vignette("sylph-taxon-plot")`.
+
+`taxonomy` can also be a data frame whose first two columns are the
+accession and the taxonomy string, for example a GTDB metadata table
+reduced to `accession` and `gtdb_taxonomy`.
+
+## Save the result
+
+The tibble is ordinary data, so save it for the next steps of the analysis:
+
+```{r save, eval = FALSE}
+readr::write_csv(profiles, "data/sylph_profiles_combined.csv.gz")
+```
+
+and summarise it with the usual tools, for example the genomes detected per
+swab type:
+
+```{r summarise}
+aggregate(accession ~ isolation_source, data = profiles,
+          FUN = function(x) length(unique(x)))
+```
+
+## Next steps
+
+- `vignette("sylph-timeline")`: when was each subject sampled?
+- `vignette("sylph-heatmap")`: which taxa are in which samples?
+- `vignette("sylph-taxon-plot")`: how does one taxon vary across samples,
+  subjects and groups?

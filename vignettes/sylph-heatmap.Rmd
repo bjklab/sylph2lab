@@ -1,0 +1,144 @@
+---
+title: "Heatmaps of sylph abundances"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Heatmaps of sylph abundances}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5,
+                      fig.height = 6, dpi = 96)
+```
+
+`sylph_heatmap()` draws a samples x taxa heatmap with `ggplot2::geom_tile()`:
+one column per sample, one row per taxon, and the tile colour showing
+abundance. It sums the genomes of each taxon at the rank you choose, keeps
+the most abundant taxa, and can log- or CLR-transform the values, cluster
+the rows and columns, and split the samples into panels.
+
+```{r child = "children/files-you-need.Rmd"}
+```
+
+The GTDB taxonomy matters most here: the heatmap's rows are taxon names, and
+without it some genomes appear under NCBI contig-name labels such as
+`Clostridiales bacterium` rather than a GTDB genus and species.
+
+## A first heatmap
+
+Combine the profiles with the run table and the GTDB taxonomy, as in
+`vignette("sylph-aggregate")`:
+
+```{r aggregate}
+library(sylph2lab)
+
+profiles <- sylph_aggregate(sylph_example("profiles"),
+                            metadata = sylph_example("runs"),
+                            taxonomy = sylph_example("taxonomy"))
+```
+
+By default, `sylph_heatmap()` shows the taxonomic abundance (%) of the 30
+species with the highest mean abundance. Here the samples are split into
+panels by swab type with `group`:
+
+```{r default, fig.alt = "Heatmap of the 30 most abundant species across 18 samples, in panels by swab type. Undetected species are grey."}
+sylph_heatmap(profiles, group = "isolation_source")
+```
+
+Grey tiles are species not detected in that sample. On this linear scale a
+few dominant genomes (*Staphylococcus epidermidis* on skin, at 75–97%) hide
+everything else, which is typical of microbiome data.
+
+## Transformations
+
+`transform = "log10"` spreads out the low abundances, so you can see which
+low-abundance taxa each sample shares:
+
+```{r log10, fig.alt = "The same heatmap on a log10 scale, showing low-abundance species."}
+sylph_heatmap(profiles, group = "isolation_source", transform = "log10")
+```
+
+`transform = "clr"` shows the centred log-ratio: each taxon's log abundance
+relative to the mean log abundance of all taxa in that sample. CLR values
+compare taxa within a sample on a common, symmetric scale, and are the usual
+input for compositional analyses:
+
+```{r clr, fig.alt = "The heatmap as centred log-ratios, with every tile coloured."}
+sylph_heatmap(profiles, group = "isolation_source", transform = "clr")
+```
+
+The CLR is computed per sample over *all* taxa at the chosen rank, not only
+the ones shown. Because the log of zero is undefined, taxa not detected in a
+sample are first given a small `pseudocount` (by default half the smallest
+non-zero abundance in the data), so every tile is coloured. Change it with
+`pseudocount =`, and report it, since CLR values depend on it.
+
+## Rank and number of taxa
+
+`rank` is any column of the profiles: `"species"` (the default), `"genus"`,
+`"organism"` or `"accession"` (one row per genome), and with GTDB taxonomy,
+also `"family"`, `"order"`, `"class"`, `"phylum"` or `"domain"`. `top_n`
+sets how many taxa are kept (`Inf` for all):
+
+```{r genus, fig.height = 4.5, fig.alt = "Genus-level heatmap of the 15 most abundant genera on a log10 scale."}
+sylph_heatmap(profiles, rank = "genus", top_n = 15, transform = "log10",
+              group = "isolation_source")
+```
+
+## Clustering and labels
+
+`cluster` orders the taxa (`"taxa"`), samples (`"samples"`) or both by
+hierarchical clustering, so that taxa found together and similar samples sit
+next to each other. With `group`, samples are clustered within each panel.
+`sample_label` names another column to label the samples with:
+
+```{r cluster, fig.alt = "CLR heatmap with taxa and samples ordered by hierarchical clustering, samples labelled by subject and swab type."}
+profiles$label <- paste(profiles$host_subject_id, profiles$isolation_source)
+
+sylph_heatmap(profiles, transform = "clr", cluster = "both",
+              sample_label = "label")
+```
+
+Without panels, clustering puts the four skin swabs (dominated by
+*Staphylococcus epidermidis*) side by side. Among the gut swabs, repeat
+samples from the same subject tend to sit together: four of GOL_017's stool
+and perirectal swabs form one block, and GOL_019's two stool swabs, three
+weeks apart, are neighbours.
+
+## Higher ranks
+
+The GTDB taxonomy makes the higher ranks available, from `"family"` up to
+`"domain"`. At the family level, the skin and gut swabs separate clearly:
+
+```{r family, fig.height = 5, fig.alt = "Family-level heatmap of the 20 most abundant families on a log10 scale, in panels by swab type."}
+sylph_heatmap(profiles, rank = "family", top_n = 20, transform = "log10",
+              group = "isolation_source")
+```
+
+Without taxonomy (`sylph_aggregate()` with no `taxonomy`), only `genus`,
+`species`, `organism` and `accession` are available, with names from the
+contig names.
+
+## Customising and saving
+
+The result is a ggplot, so scales, themes and labels can be changed with `+`.
+The plotted values are in its `data` element (columns `sample`, `taxon`,
+`abundance` and `value`), which is useful for checking a tile:
+
+```{r data}
+p <- sylph_heatmap(profiles, rank = "genus", top_n = 5)
+head(p$data)
+```
+
+```{r save, eval = FALSE}
+library(ggplot2)
+
+p <- sylph_heatmap(profiles, group = "isolation_source", transform = "log10",
+                   palette = "magma") +
+  theme(legend.position = "bottom")
+ggsave("figs/species_heatmap.pdf", p, width = 9, height = 8)
+```
+
+For heatmaps with many samples, drop the sample labels with
+`theme(axis.text.x = element_blank())`.

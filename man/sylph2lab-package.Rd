@@ -30,6 +30,7 @@ are installed with the package; see
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://bjklab.github.io/sylph2lab/}
   \item \url{https://github.com/bjklab/sylph2lab}
   \item Report bugs at \url{https://github.com/bjklab/sylph2lab/issues}
 }

@@ -1,7 +1,7 @@
 Package: sylph2lab
 Type: Package
 Title: Aggregate and Visualize sylph Metagenomic Profiles
-Version: 0.3.0
+Version: 0.3.1
 Authors@R:
     person("Brendan J.", "Kelly", email = "brendank@upenn.edu",
            role = c("aut", "cre"))

@@ -1,3 +1,13 @@
+# sylph2lab 0.3.1
+
+* New pkgdown website, <https://bjklab.github.io/sylph2lab/>, with the
+  function reference, the four vignettes as articles and this changelog. It
+  is rebuilt and deployed to the `gh-pages` branch by a GitHub Actions
+  workflow on every push to `main`.
+* The vignettes' shared "Files you need" section moved to
+  `vignettes/children/_files-you-need.Rmd`, so that pkgdown does not list
+  it as an article.
+
 # sylph2lab 0.3.0
 
 * `sylph_timeline()` gains `x_axis`, to choose the x axis:

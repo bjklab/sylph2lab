@@ -5,6 +5,9 @@ metagenomic profiles in R. sylph2lab picks up where the sylph functions of
 [sra2lab](https://github.com/bjklab/sra2lab) (`sylph_runs()`,
 `sylph_stream()`, `sylph_local()`) leave off.
 
+Documentation, with a worked vignette for each function:
+<https://bjklab.github.io/sylph2lab/>.
+
 ## Installation
 
 ```r

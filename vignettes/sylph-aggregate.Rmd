@@ -19,7 +19,7 @@ genome, and joins two things sylph does not know about: the samples'
 metadata (subject, date, body site, ...) and the genomes' taxonomy. Every
 other sylph2lab function starts from that tibble.
 
-```{r child = "children/files-you-need.Rmd"}
+```{r child = "children/_files-you-need.Rmd"}
 ```
 
 ## Read the profiles

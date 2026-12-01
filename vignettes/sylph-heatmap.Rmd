@@ -18,7 +18,7 @@ abundance. It sums the genomes of each taxon at the rank you choose, keeps
 the most abundant taxa, and can log- or CLR-transform the values, cluster
 the rows and columns, and split the samples into panels.
 
-```{r child = "children/files-you-need.Rmd"}
+```{r child = "children/_files-you-need.Rmd"}
 ```
 
 The GTDB taxonomy matters most here: the heatmap's rows are taxon names, and

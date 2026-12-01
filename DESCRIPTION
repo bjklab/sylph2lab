@@ -12,7 +12,7 @@ Description: Downstream processing for taxonomic profiles made by sylph,
     taxonomy, and makes 'ggplot2' figures: cohort sampling timelines,
     abundance heatmaps, and focused plots of the abundance of one taxon,
     optionally centred log-ratio (CLR) transformed.
-URL: https://github.com/bjklab/sylph2lab
+URL: https://bjklab.github.io/sylph2lab/, https://github.com/bjklab/sylph2lab
 BugReports: https://github.com/bjklab/sylph2lab/issues
 Depends:
     R (>= 4.1)

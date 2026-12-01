@@ -17,7 +17,7 @@ sampled: how many subjects, how many samples each gave, from which sites, and
 how far apart. `sylph_timeline()` draws one row per subject and one point per
 sample, at the day it was collected.
 
-```{r child = "children/files-you-need.Rmd"}
+```{r child = "children/_files-you-need.Rmd"}
 ```
 
 The timeline needs only sample metadata: the subject, the collection date and

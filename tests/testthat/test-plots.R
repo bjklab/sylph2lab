@@ -240,3 +240,38 @@ test_that("sylph_taxon_plot() draws each layout", {
     "No subject has more than one sample"
   )
 })
+
+test_that("sylph_heatmap() wraps long labels unless feature_label_wrap = FALSE", {
+  long <- "Faecaligallichristensenella faecipullorum"
+  d <- tibble::tibble(sample_id = c("A", "A", "B"),
+                      species = c(long, "Escherichia coli", "Escherichia coli"),
+                      taxonomic_abundance = c(40, 60, 100))
+  y_labels <- function(p) {
+    sc <- ggplot2::ggplot_build(p)$layout$panel_scales_y[[1]]
+    sc$get_labels()
+  }
+
+  labs <- y_labels(sylph_heatmap(d))
+  expect_true("Faecaligallichristensenella\nfaecipullorum" %in% labs)
+  expect_true("Escherichia coli" %in% labs)
+  expect_true(all(nchar(unlist(strsplit(labs, "\n"))) <= 40))
+  expect_true(all(lengths(strsplit(labs, "\n")) <= 2))
+
+  labs <- y_labels(sylph_heatmap(d, feature_label_wrap = FALSE))
+  expect_true(long %in% labs)
+
+  # GTDB lineages break after a semicolon, between ranks
+  lineage <- paste0("d__Bacteria;p__Bacillota;c__Bacilli;",
+                    "o__Staphylococcales;f__Staphylococcaceae;",
+                    "g__Staphylococcus;s__Staphylococcus epidermidis")
+  d$gtdb_taxonomy <- c(lineage, "d__Bacteria;s__Escherichia coli",
+                       "d__Bacteria;s__Escherichia coli")
+  labs <- y_labels(sylph_heatmap(d, rank = "gtdb_taxonomy"))
+  wrapped <- labs[grepl("Staphylococcus", labs)]
+  expect_equal(gsub("\n", "", wrapped), lineage)
+  expect_length(strsplit(wrapped, "\n")[[1]], 2)
+  expect_match(wrapped, ";\n")
+  expect_true("d__Bacteria;s__Escherichia coli" %in% labs)
+
+  expect_error(sylph_heatmap(d, feature_label_wrap = NA), "TRUE or FALSE")
+})

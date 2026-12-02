@@ -11,6 +11,7 @@ sylph_heatmap(
   sample = "sample_id",
   group = NULL,
   sample_label = NULL,
+  feature_label_wrap = TRUE,
   top_n = 30,
   transform = c("none", "log10", "clr"),
   pseudocount = NULL,
@@ -38,6 +39,18 @@ group.}
 
 \item{sample_label}{Optional column to label the samples with on the x
 axis, instead of \code{sample}. It must have one value per sample.}
+
+\item{feature_label_wrap}{If \code{TRUE} (the default), taxon labels on the y
+axis that are longer than 40 characters are wrapped onto two lines, at
+about 40 characters, or wider for labels too long to fit two lines of
+40. Labels break at spaces (e.g. "Faecaligallichristensenella" /
+"faecipullorum") or after semicolons, so GTDB lineages
+(\code{rank = "gtdb_taxonomy"}) break between ranks, with the semicolon at
+the end of the first line. A label with nowhere to break is left whole.
+Wrapping leaves more of the plot's width for the tiles, so that narrow
+panels and sample labels fit, but two-line labels need taller rows: if
+neighbouring labels overlap, make the plot taller. \code{FALSE} keeps each
+label on one line.}
 
 \item{top_n}{Number of taxa to show, those with the highest mean
 abundance across samples. \code{Inf} shows all.}

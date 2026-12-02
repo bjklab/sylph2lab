@@ -30,6 +30,17 @@
 #'   group.
 #' @param sample_label Optional column to label the samples with on the x
 #'   axis, instead of `sample`. It must have one value per sample.
+#' @param feature_label_wrap If `TRUE` (the default), taxon labels on the y
+#'   axis that are longer than 40 characters are wrapped onto two lines, at
+#'   about 40 characters, or wider for labels too long to fit two lines of
+#'   40. Labels break at spaces (e.g. "Faecaligallichristensenella" /
+#'   "faecipullorum") or after semicolons, so GTDB lineages
+#'   (`rank = "gtdb_taxonomy"`) break between ranks, with the semicolon at
+#'   the end of the first line. A label with nowhere to break is left whole.
+#'   Wrapping leaves more of the plot's width for the tiles, so that narrow
+#'   panels and sample labels fit, but two-line labels need taller rows: if
+#'   neighbouring labels overlap, make the plot taller. `FALSE` keeps each
+#'   label on one line.
 #' @param top_n Number of taxa to show, those with the highest mean
 #'   abundance across samples. `Inf` shows all.
 #' @param transform `"none"`, `"log10"` or `"clr"`; see Details.
@@ -67,7 +78,8 @@
 sylph_heatmap <- function(data, rank = "species",
                           abundance = "taxonomic_abundance",
                           sample = "sample_id", group = NULL,
-                          sample_label = NULL, top_n = 30,
+                          sample_label = NULL, feature_label_wrap = TRUE,
+                          top_n = 30,
                           transform = c("none", "log10", "clr"),
                           pseudocount = NULL,
                           cluster = c("none", "taxa", "samples", "both"),
@@ -86,6 +98,7 @@ sylph_heatmap <- function(data, rank = "species",
   }
   if (is.null(italic)) italic <- rank %in% c("genus", "species", "organism")
   check_flag(italic, "italic")
+  check_flag(feature_label_wrap, "feature_label_wrap")
 
   long <- tibble::tibble(
     sample = as.character(data[[sample]]),
@@ -167,6 +180,11 @@ sylph_heatmap <- function(data, rank = "species",
     x_labels <- stats::setNames(sample_info[[sample_label]],
                                 sample_info$sample)
   }
+  y_labels <- if (feature_label_wrap) {
+    function(x) wrap_label(x, width = 40)
+  } else {
+    ggplot2::waiver()
+  }
   fill_label <- switch(transform,
     none = paste0(abundance_label(abundance), " (%)"),
     log10 = paste0("log10 ", tolower(abundance_label(abundance))),
@@ -179,7 +197,7 @@ sylph_heatmap <- function(data, rank = "species",
     ggplot2::geom_tile(colour = "white", linewidth = 0.2) +
     ggplot2::scale_fill_viridis_c(option = palette, na.value = "grey92") +
     ggplot2::scale_x_discrete(labels = x_labels, expand = c(0, 0)) +
-    ggplot2::scale_y_discrete(expand = c(0, 0)) +
+    ggplot2::scale_y_discrete(labels = y_labels, expand = c(0, 0)) +
     ggplot2::labs(x = NULL, y = NULL, fill = fill_label) +
     ggplot2::theme_bw() +
     ggplot2::theme(

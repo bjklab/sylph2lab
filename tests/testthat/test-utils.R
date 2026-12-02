@@ -18,3 +18,34 @@ test_that("clr_rows centres log abundances with a pseudocount", {
   expect_equal(rowSums(out), c(a = 0, b = 0))
   expect_equal(unname(out[1, 1]), log(10) - mean(log(c(10, 90, 1))))
 })
+
+test_that("wrap_label() leaves short labels, NAs and long words alone", {
+  expect_equal(wrap_label(c("ErmB", NA), 40), c("ErmB", NA))
+  w <- paste(rep("x", 50), collapse = "")
+  expect_equal(wrap_label(w, 40), w)
+  expect_equal(wrap_label("aaa bbb ccc", 7), "aaa bbb\nccc")
+
+  # never more than two lines: wider lines instead
+  ripp <- paste("ribosomally synthesized and post-translationally modified",
+                "peptide antibiotics")
+  w <- strsplit(wrap_label(ripp, 40), "\n")[[1]]
+  expect_length(w, 2)
+  expect_equal(paste(w, collapse = " "), ripp)
+  expect_length(strsplit(wrap_label(ripp, 20, max_lines = 3), "\n")[[1]], 3)
+
+  # gives the same lines as strwrap() when breaking at spaces
+  mupa <- "Staphylococcus aureus mupA conferring resistance to mupirocin"
+  expect_equal(wrap_label(mupa, 40),
+               paste(strwrap(mupa, 41), collapse = "\n"))
+})
+
+test_that("wrap_label() breaks after semicolons, keeping them", {
+  lin <- "d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales"
+  w <- wrap_label(lin, 40)
+  expect_equal(w, "d__Bacteria;p__Pseudomonadota;\nc__Gammaproteobacteria;o__Enterobacterales")
+  expect_equal(gsub("\n", "", w), lin)
+  # "; " separators: the space is dropped at the break
+  expect_equal(wrap_label("aaa; bbb; ccc", 9), "aaa; bbb;\nccc")
+  expect_equal(wrap_label("aaa;bbb;ccc", 8), "aaa;bbb;\nccc")
+  expect_equal(wrap_label("aaa;bbb;ccc", 7), "aaa;\nbbb;ccc")
+})

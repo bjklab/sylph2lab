@@ -118,3 +118,42 @@ pretty_name <- function(x) {
 
 # Markdown-escaped text in italics, for ggtext labels.
 md_italic <- function(x) paste0("*", x, "*")
+
+# Wraps labels longer than `width` characters onto two lines (or
+# `max_lines`), breaking at spaces or after semicolons, so that GTDB
+# lineages ("d__Bacteria;p__Bacillota;...") break between ranks; the
+# semicolon stays at the end of the line. Labels that would need more lines
+# at `width` are wrapped more widely instead, so no label has more than
+# `max_lines` lines. A label with nowhere to break is left whole.
+wrap_label <- function(x, width = 40, max_lines = 2) {
+  vapply(x, function(s) {
+    if (is.na(s) || nchar(s) <= width) return(s)
+    # pieces ending in a space or semicolon (the last one may end in neither)
+    pieces <- strsplit(s, "(?<=[ ;])", perl = TRUE)[[1]]
+    if (length(pieces) == 1) return(s)
+    w <- width
+    repeat {
+      lines <- greedy_lines(pieces, w)
+      if (length(lines) <= max_lines) break
+      w <- w + 1
+    }
+    paste(lines, collapse = "\n")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+# Fills lines of at most `width` characters (ignoring trailing spaces) with
+# `pieces`, in order; a piece longer than `width` gets a line of its own.
+greedy_lines <- function(pieces, width) {
+  lines <- character()
+  line <- ""
+  for (piece in pieces) {
+    candidate <- paste0(line, piece)
+    if (nzchar(line) && nchar(sub(" +$", "", candidate)) > width) {
+      lines <- c(lines, sub(" +$", "", line))
+      line <- sub("^ +", "", piece)
+    } else {
+      line <- candidate
+    }
+  }
+  c(lines, sub(" +$", "", line))
+}

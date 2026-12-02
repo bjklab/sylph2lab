@@ -1,3 +1,13 @@
+# sylph2lab 0.3.2
+
+* `sylph_heatmap()` gains `feature_label_wrap` (`TRUE` by default), which
+  wraps taxon labels longer than 40 characters onto two lines, as in
+  rgi2lab and funprofiler2lab. Labels break at spaces or, unlike in those
+  packages, after semicolons, so that GTDB lineages
+  (`rank = "gtdb_taxonomy"`) break between ranks. This leaves more of the plot's width for the
+  tiles, so that narrow panels' labels and the sample labels fit. Set it to
+  `FALSE` to keep each label on one line.
+
 # sylph2lab 0.3.1
 
 * New pkgdown website, <https://bjklab.github.io/sylph2lab/>, with the

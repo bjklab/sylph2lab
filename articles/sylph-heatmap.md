@@ -273,3 +273,11 @@ ggsave("figs/species_heatmap.pdf", p, width = 9, height = 8)
 
 For heatmaps with many samples, drop the sample labels with
 `theme(axis.text.x = element_blank())`.
+
+Taxon labels longer than 40 characters are wrapped onto two lines, to
+leave more of the width for the tiles. They break at spaces, such as
+*Faecaligallichristensenella faecipullorum* (in the example data, but
+not among the 30 most abundant species), or after semicolons, so that
+full GTDB lineages (`rank = "gtdb_taxonomy"`) break between ranks. If
+wrapped labels crowd each other, make the plot taller, or keep every
+label on one line with `feature_label_wrap = FALSE`.

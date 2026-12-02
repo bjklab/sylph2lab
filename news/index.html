@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sylph2lab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,11 @@
       <small>Source: <a href="https://github.com/bjklab/sylph2lab/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.2" id="sylph2lab-032">sylph2lab 0.3.2<a class="anchor" aria-label="anchor" href="#sylph2lab-032"></a></h2>
+<ul><li>
+<code><a href="../reference/sylph_heatmap.html">sylph_heatmap()</a></code> gains <code>feature_label_wrap</code> (<code>TRUE</code> by default), which wraps taxon labels longer than 40 characters onto two lines, as in rgi2lab and funprofiler2lab. Labels break at spaces or, unlike in those packages, after semicolons, so that GTDB lineages (<code>rank = "gtdb_taxonomy"</code>) break between ranks. This leaves more of the plot’s width for the tiles, so that narrow panels’ labels and the sample labels fit. Set it to <code>FALSE</code> to keep each label on one line.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="sylph2lab-031">sylph2lab 0.3.1<a class="anchor" aria-label="anchor" href="#sylph2lab-031"></a></h2>
 <ul><li>New pkgdown website, <a href="https://bjklab.github.io/sylph2lab/" class="uri">https://bjklab.github.io/sylph2lab/</a>, with the function reference, the four vignettes as articles and this changelog. It is rebuilt and deployed to the <code>gh-pages</code> branch by a GitHub Actions workflow on every push to <code>main</code>.</li>

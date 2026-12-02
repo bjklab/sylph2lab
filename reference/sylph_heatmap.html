@@ -13,7 +13,7 @@ taxa with the highest mean abundance across samples are shown."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sylph2lab</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,7 @@ taxa with the highest mean abundance across samples are shown.</p>
 <span>  sample <span class="op">=</span> <span class="st">"sample_id"</span>,</span>
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sample_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  feature_label_wrap <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  top_n <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  transform <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"log10"</span>, <span class="st">"clr"</span><span class="op">)</span>,</span>
 <span>  pseudocount <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -106,6 +107,20 @@ group.</p></dd>
 <dt id="arg-sample-label">sample_label<a class="anchor" aria-label="anchor" href="#arg-sample-label"></a></dt>
 <dd><p>Optional column to label the samples with on the x
 axis, instead of <code>sample</code>. It must have one value per sample.</p></dd>
+
+
+<dt id="arg-feature-label-wrap">feature_label_wrap<a class="anchor" aria-label="anchor" href="#arg-feature-label-wrap"></a></dt>
+<dd><p>If <code>TRUE</code> (the default), taxon labels on the y
+axis that are longer than 40 characters are wrapped onto two lines, at
+about 40 characters, or wider for labels too long to fit two lines of
+40. Labels break at spaces (e.g. "Faecaligallichristensenella" /
+"faecipullorum") or after semicolons, so GTDB lineages
+(<code>rank = "gtdb_taxonomy"</code>) break between ranks, with the semicolon at
+the end of the first line. A label with nowhere to break is left whole.
+Wrapping leaves more of the plot's width for the tiles, so that narrow
+panels and sample labels fit, but two-line labels need taller rows: if
+neighbouring labels overlap, make the plot taller. <code>FALSE</code> keeps each
+label on one line.</p></dd>
 
 
 <dt id="arg-top-n">top_n<a class="anchor" aria-label="anchor" href="#arg-top-n"></a></dt>

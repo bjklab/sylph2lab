@@ -12,8 +12,8 @@ Documentation, with a worked vignette for each function:
 
 ``` r
 
-# install.packages("remotes")
-remotes::install_github("bjklab/sylph2lab")
+# install.packages("pak")
+pak::pak("bjklab/sylph2lab")
 ```
 
 ## Functions
@@ -73,9 +73,10 @@ taxonomy:
 - [`vignette("sylph-taxon-plot", package = "sylph2lab")`](https://bjklab.github.io/sylph2lab/articles/sylph-taxon-plot.md):
   one taxon, with or without CLR
 
-Install with
-`remotes::install_github("bjklab/sylph2lab", build_vignettes = TRUE)` to
-have them available locally.
+[`pak::pak()`](https://pak.r-lib.org/reference/pak.html) does not build
+the vignettes, so [`vignette()`](https://rdrr.io/r/utils/vignette.html)
+will not find them in a pak installation; read them on the package
+website, <https://bjklab.github.io/sylph2lab/articles/>.
 
 ## A note on CLR
 

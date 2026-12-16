@@ -65,8 +65,8 @@
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"bjklab/sylph2lab"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"bjklab/sylph2lab"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -140,7 +140,7 @@
 <li>
 <code><a href="articles/sylph-taxon-plot.html">vignette("sylph-taxon-plot", package = "sylph2lab")</a></code>: one taxon, with or without CLR</li>
 </ul>
-<p>Install with <code>remotes::install_github("bjklab/sylph2lab", build_vignettes = TRUE)</code> to have them available locally.</p>
+<p><code><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak::pak()</a></code> does not build the vignettes, so <code><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette()</a></code> will not find them in a pak installation; read them on the package website, <a href="https://bjklab.github.io/sylph2lab/articles/" class="uri">https://bjklab.github.io/sylph2lab/articles/</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="a-note-on-clr">A note on CLR<a class="anchor" aria-label="anchor" href="#a-note-on-clr"></a>

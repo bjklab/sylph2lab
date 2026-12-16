@@ -11,8 +11,8 @@ Documentation, with a worked vignette for each function:
 ## Installation
 
 ```r
-# install.packages("remotes")
-remotes::install_github("bjklab/sylph2lab")
+# install.packages("pak")
+pak::pak("bjklab/sylph2lab")
 ```
 
 ## Functions
@@ -66,8 +66,9 @@ guidance on downloading the sylph database and the matching GTDB taxonomy:
 - `vignette("sylph-heatmap", package = "sylph2lab")`: abundance heatmaps
 - `vignette("sylph-taxon-plot", package = "sylph2lab")`: one taxon, with or without CLR
 
-Install with `remotes::install_github("bjklab/sylph2lab", build_vignettes = TRUE)`
-to have them available locally.
+`pak::pak()` does not build the vignettes, so `vignette()` will not find
+them in a pak installation; read them on the package website,
+<https://bjklab.github.io/sylph2lab/articles/>.
 
 ## A note on CLR
 

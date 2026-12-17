@@ -1,9 +1,10 @@
-# sylph2lab
+# sylph2lab <a href="https://bjklab.github.io/kmerverse/"><img src="man/figures/logo.png" align="right" height="139" alt="Part of the kmerverse" /></a>
 
 Aggregate and visualize [sylph](https://github.com/bluenote-1577/sylph)
 metagenomic profiles in R. sylph2lab picks up where the sylph functions of
 [sra2lab](https://github.com/bjklab/sra2lab) (`sylph_runs()`,
 `sylph_stream()`, `sylph_local()`) leave off.
+sylph2lab is part of the [kmerverse](https://bjklab.github.io/kmerverse/).
 
 Documentation, with a worked vignette for each function:
 <https://bjklab.github.io/sylph2lab/>.

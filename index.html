@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Aggregate and Visualize sylph Metagenomic Profiles • sylph2lab</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -12,6 +17,7 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Aggregate and Visualize sylph Metagenomic Profiles">
 <meta name="description" content="Downstream processing for taxonomic profiles made by sylph, for example with the sra2lab functions sylph_runs(), sylph_stream() and sylph_local(). Reads and combines the per-sample profiles, joins them to sample metadata (such as an SRA run table) and to GTDB taxonomy, and makes ggplot2 figures: cohort sampling timelines, abundance heatmaps, and focused plots of the abundance of one taxon, optionally centred log-ratio (CLR) transformed.">
 <meta property="og:description" content="Downstream processing for taxonomic profiles made by sylph, for example with the sra2lab functions sylph_runs(), sylph_stream() and sylph_local(). Reads and combines the per-sample profiles, joins them to sample metadata (such as an SRA run table) and to GTDB taxonomy, and makes ggplot2 figures: cohort sampling timelines, abundance heatmaps, and focused plots of the abundance of one taxon, optionally centred log-ratio (CLR) transformed.">
+<meta property="og:image" content="https://bjklab.github.io/sylph2lab/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -57,9 +63,12 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="sylph2lab">sylph2lab<a class="anchor" aria-label="anchor" href="#sylph2lab"></a>
-</h1></div>
-<p>Aggregate and visualize <a href="https://github.com/bluenote-1577/sylph" class="external-link">sylph</a> metagenomic profiles in R. sylph2lab picks up where the sylph functions of <a href="https://github.com/bjklab/sra2lab" class="external-link">sra2lab</a> (<code>sylph_runs()</code>, <code>sylph_stream()</code>, <code>sylph_local()</code>) leave off.</p>
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="sylph2lab-">sylph2lab 
+<a class="anchor" aria-label="anchor" href="#sylph2lab-"></a>
+</h1>
+</div>
+<p>Aggregate and visualize <a href="https://github.com/bluenote-1577/sylph" class="external-link">sylph</a> metagenomic profiles in R. sylph2lab picks up where the sylph functions of <a href="https://github.com/bjklab/sra2lab" class="external-link">sra2lab</a> (<code>sylph_runs()</code>, <code>sylph_stream()</code>, <code>sylph_local()</code>) leave off. sylph2lab is part of the <a href="https://bjklab.github.io/kmerverse/" class="external-link">kmerverse</a>.</p>
 <p>Documentation, with a worked vignette for each function: <a href="https://bjklab.github.io/sylph2lab/" class="uri">https://bjklab.github.io/sylph2lab/</a>.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
